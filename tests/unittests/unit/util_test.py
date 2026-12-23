@@ -494,6 +494,17 @@ class TestParseFunctionCall(unittest.TestCase):
         name, args = parse_function_call('fn(mode="fast")')
         self.assertEqual(args["mode"], "fast")
 
+    def test_sequence_args(self):
+        name, args = parse_function_call("GaussianBlur(kernel_size=(5, 9), sigma=(0.1, 5.))")
+        self.assertEqual(name, "GaussianBlur")
+        self.assertEqual(args, {"kernel_size": (5, 9), "sigma": (0.1, 5.0)})
+        name, args = parse_function_call("fn(a=[1, (2, 3)], b={'x': 1, 'y': 2}, c=4)")
+        self.assertEqual(args, {"a": [1, (2, 3)], "b": {"x": 1, "y": 2}, "c": 4})
+
+    def test_quoted_delimiters(self):
+        name, args = parse_function_call("fn(a='x,y', b=\"(\", c=1)")
+        self.assertEqual(args, {"a": "x,y", "b": "(", "c": 1})
+
     def test_whitespace_around_name(self):
         name, args = parse_function_call("  fn  (x=1)")
         self.assertEqual(name, "fn")
